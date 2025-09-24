@@ -102,28 +102,26 @@ double spheresSize = 0.01;
 //------------------------------------------------------------------------------------------------------//
 //---------------------------------  EXAMPLE OF USE OF A LINEAR SYSTEM  --------------------------------//
 //------------------------------------------------------------------------------------------------------//
-void testlinearSystem() {
-    // You can get inspiration from this piece of code :
-    {
-        linearSystem mySystem;
-        mySystem.setDimensions(4 , 3);
+void testLinearSystem() {
+    linearSystem mySystem;
+    mySystem.setDimensions(3, 3);
 
-        mySystem.A(0,0) = 1.0;  mySystem.A(0,1) = 2.0;  mySystem.A(0,2) = 4.0;
-        mySystem.A(1,0) = 1.0;  mySystem.A(1,2) = 1.0;
-        mySystem.A(2,0) = -1.0;  mySystem.A(2,1) = 1.0;
-        mySystem.A(3,1) = -1.0;  mySystem.A(3,2) = 4.0;
-        // the values that are not set with mySystem.A(row,column) = value, are set to 0 by default.
-        mySystem.b(0) = 5.0;
-        mySystem.b(1) = 6.0;
-        mySystem.b(2) = 2.0;
-        mySystem.b(3) = 4.0;
+    // Matrice A
+    mySystem.A(0, 0) = 1.0;  mySystem.A(0, 1) = 1.0;  mySystem.A(0, 2) = 0.0;
+    mySystem.A(1, 0) = 0.0;  mySystem.A(1, 1) = 1.0;  mySystem.A(1, 2) = 1.0;
+    mySystem.A(2, 0) = 1.0;  mySystem.A(2, 1) = 0.0;  mySystem.A(2, 2) = 1.0;
 
-        mySystem.preprocess();
-        Eigen::VectorXd X;
-        mySystem.solve(X);
+    // Vecteur b
+    mySystem.b(0) = 1.0;
+    mySystem.b(1) = 0.0;
+    mySystem.b(2) = 0.0;
 
-        std::cout << X[0] << "  " << X[1] << "  " << X[2] << std::endl;
-    }
+    // Résolution
+    mySystem.preprocess();
+    Eigen::VectorXd X;
+    mySystem.solve(X);
+
+    std::cout << X[0] << " " << X[1] << " " << X[2] << std::endl;
 }
 //------------------------------------------------------------------------------------------------------//
 //---------------------------------  EXAMPLE OF USE OF A LINEAR SYSTEM  --------------------------------//
@@ -487,7 +485,7 @@ void init () {
     glEnable(GL_COLOR_MATERIAL);
     glClearColor (0.9f, 0.9f, 0.9f, 1.0f);
 
-    testlinearSystem();
+    testLinearSystem();
 }
 
 
