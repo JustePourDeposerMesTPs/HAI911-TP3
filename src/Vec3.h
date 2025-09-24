@@ -57,6 +57,15 @@ public:
         mVals[1] /= s;
         mVals[2] /= s;
     }
+
+    // Calcule le cotangent de l'angle au sommet p0 opposé à l'arête p1-p2
+    static double cotangent(const Vec3& p1, const Vec3& p2, const Vec3& p0) {
+        Vec3 v1 = Vec3(p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]);
+        Vec3 v2 = Vec3(p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]);
+        double dotProd = Vec3::dot(v1, v2);
+        double crossNorm = Vec3::cross(v1, v2).norm();
+        return dotProd / crossNorm;
+    }
 };
 
 static inline Vec3 operator + (Vec3 const & a , Vec3 const & b) {

@@ -167,13 +167,15 @@ void updateSystem() {
 
     for( unsigned int v = 0 ; v < mesh.V.size() ; ++v ) {
         unsigned int numberOfNeighbors = edgeAndVertexWeights.get_n_adjacent_edges(v);
-        nrows += 0;   // WHAT TO PUT HERE ??????? How to update the number of rows ?
+        nrows +=  3 * numberOfNeighbors;   // WHAT TO PUT HERE ??????? How to update the number of rows ?
     }
     for( unsigned int v = 0 ; v < mesh.V.size() ; ++v ) {
         if(verticesHandles[v] != -1) {
-            nrows += 0;  // WHAT TO PUT HERE ??????? How to update the number of rows ?
+            nrows += 3;  // WHAT TO PUT HERE ??????? How to update the number of rows ?
         }
     }
+
+    ncolumns = mesh.V.size() * 3;
 
     // Once the number of rows and columns have been found, we can allocate the matrices:
     arapLinearSystem.setDimensions( nrows , ncolumns );
@@ -183,6 +185,8 @@ void updateSystem() {
 
     unsigned int equationIndex = 0;
     for( unsigned int v = 0 ; v < mesh.V.size() ; ++v ) {
+
+
         for( std::map< unsigned int , double >::const_iterator it = edgeAndVertexWeights.get_weight_of_adjacent_edges_it_begin(v) ;
              it != edgeAndVertexWeights.get_weight_of_adjacent_edges_it_end(v) ; ++it) {
 
@@ -190,13 +194,30 @@ void updateSystem() {
 
             // WHAT TO PUT HERE ??????? How to update the entries of A ?
 
+            arapLinearSystem.A(equationIndex,3 * v) = -1.0;
+            arapLinearSystem.A(equationIndex,vNeighbor * 3) = 1.0;
+
+            equationIndex++;
+            arapLinearSystem.A(equationIndex,3 * v + 1) = -1.0;
+            arapLinearSystem.A(equationIndex,3 * vNeighbor  + 1) = 1.0;
+            equationIndex++;
+
+            arapLinearSystem.A(equationIndex,3 * v + 2) = -1.0;
+            arapLinearSystem.A(equationIndex,3 * vNeighbor + 2) = 1.0;
+            equationIndex++;
+
         }
     }
     for( unsigned int v = 0 ; v < mesh.V.size() ; ++v ) {
         if(verticesHandles[v] != -1) {
 
             // WHAT TO PUT HERE ??????? How to update the entries of A ?
-
+            arapLinearSystem.A(equationIndex, 3 * v ) =  1.0;
+            equationIndex++;
+            arapLinearSystem.A(equationIndex, 3 * v + 1) =  1.0;
+            equationIndex++;
+            arapLinearSystem.A(equationIndex, 3 * v + 2) =  1.0;
+            equationIndex++;
         }
     }
 
@@ -205,15 +226,14 @@ void updateSystem() {
 }
 
 
-
 void updateMeshVertexPositionsFromARAPSolver() {
-    return; // TODO : COMMENT THIS LINE WHEN YOU START THE EXERCISE  (setup of the matrix A for the linear system A.X=B)
+   // return; // TODO : COMMENT THIS LINE WHEN YOU START THE EXERCISE  (setup of the matrix A for the linear system A.X=B)
     updateSystem();
 
     unsigned int maxIterationsForArap = 5;
 
 
-    return; // TODO : COMMENT THIS LINE WHEN YOU CONTINUE THE EXERCISE  (setup of the vector B for the linear system A.X=B)
+   // return; // TODO : COMMENT THIS LINE WHEN YOU CONTINUE THE EXERCISE  (setup of the vector B for the linear system A.X=B)
     // set the right values for the vector b in the linear system, solve the linear system and update the positions using the solution.
 
 
@@ -230,6 +250,13 @@ void updateMeshVertexPositionsFromARAPSolver() {
                 rotatedEdge = vertexRotationMatrices[v] * rotatedEdge;
 
                 // WHAT TO PUT HERE ??????? How to update the entries of b ?
+                arapLinearSystem.b(equationIndex) = rotatedEdge(0);
+                equationIndex++;
+                arapLinearSystem.b(equationIndex) = rotatedEdge(1);
+                equationIndex++;
+                arapLinearSystem.b(equationIndex) = rotatedEdge(2);
+                equationIndex++;
+
 
             }
         }
@@ -237,6 +264,12 @@ void updateMeshVertexPositionsFromARAPSolver() {
             if(verticesHandles[v] != -1) {
 
                 // WHAT TO PUT HERE ??????? How to update the entries of b ?
+                arapLinearSystem.b(equationIndex) = mesh.V[v].p[0];
+                equationIndex++;
+                arapLinearSystem.b(equationIndex) = mesh.V[v].p[1];
+                equationIndex++;
+                arapLinearSystem.b(equationIndex) = mesh.V[v].p[2];
+                equationIndex++;
 
             }
         }
@@ -253,7 +286,7 @@ void updateMeshVertexPositionsFromARAPSolver() {
 
 
 
-        return; // TODO : COMMENT THIS LINE WHEN YOU CONTINUE THE EXERCISE (update of the rotation matrices -- auxiliary variables)
+        // return; // TODO : COMMENT THIS LINE WHEN YOU CONTINUE THE EXERCISE (update of the rotation matrices -- auxiliary variables)
 
 
 
@@ -271,12 +304,19 @@ void updateMeshVertexPositionsFromARAPSolver() {
                 }
 
                 // WHAT TO PUT HERE ??????? How to update the entries of the tensor matrix ?
+                for(int i = 0;i< 3;i++){
+                    tensorMatrix(i,0) += initialEdge[i] * rotatedEdge[0];
+                    tensorMatrix(i,1) += initialEdge[i] * rotatedEdge[1];
+                    tensorMatrix(i,2) += initialEdge[i] * rotatedEdge[2];
+
+                }
 
             }
             vertexRotationMatrices[v] = getClosestRotation( tensorMatrix );
         }
     }
 }
+
 //-----------------------------------------------------------------------------------//
 //-----------------------------------------------------------------------------------//
 //-----------------------------------------------------------------------------------//
@@ -343,7 +383,7 @@ void updateSphereRadiusWithScroll(int button)
     }
     else if(button == 4) //scroll down
     {
-        
+
     }
 
 }
@@ -942,7 +982,7 @@ int main (int argc, char ** argv) {
     mesh.loadOFF(argc == 2 ? argv[1] : "models/arma.off");
     verticesAreMarkedForCurrentHandle.resize( mesh.V.size() , false );
     verticesHandles.resize( mesh.V.size() , -1 );
-    edgeAndVertexWeights.buildCotangentWeightsOfTriangleMesh( mesh);
+    edgeAndVertexWeights.buildCotangentWeightsOfTriangleMesh(mesh);
     Eigen::MatrixXd idMatrix(3,3);
     idMatrix(0,0) = 1.0;   idMatrix(1,1) = 1.0;   idMatrix(2,2) = 1.0;
     vertexRotationMatrices.resize( mesh.V.size() , idMatrix );

@@ -117,18 +117,43 @@ public:
     //--------------------------   Cotangent weights:   ------------------------//
     // Weight of edge eij : i<->j is the sum of cotangent of opposite angles divided by 2
     // wij = 1/2 * (cot(alpha_ij) + cot(beta_ij)) alpha_ij and beta_ij being the two opposite angles of the edge ij
-    
-    void buildCotangentWeightsOfTriangleMesh( const Mesh& mesh)
+
+    void buildCotangentWeightsOfTriangleMesh(const Mesh& mesh)
     {
         resize(mesh.V.size());
 
-        // For each triangle : 
-            // Compute its edge p0, p1, p2
-            // Compute opposite angle for each edge
-            // Compute cotangent of this angle
-            // Add to edge weight 
+        for (const auto& tri : mesh.T) {
+            unsigned int v0 = tri[0];
+            unsigned int v1 = tri[1];
+            unsigned int v2 = tri[2];
 
+            const Vec3& p0 = mesh.V[v0];
+            const Vec3& p1 = mesh.V[v1];
+            const Vec3& p2 = mesh.V[v2];
 
+            // Cotangentes des angles (au sommet p0 opposé à l'arête v1-v2, etc.)
+            double cot0 = Vec3::cotangent(p1, p2, p0); // angle en p0
+            double cot1 = Vec3::cotangent(p2, p0, p1); // angle en p1
+            double cot2 = Vec3::cotangent(p0, p1, p2); // angle en p2
+
+            // Mise à jour des poids des arêtes
+            edge_weights[v1][v2] += 0.5 * cot0;
+            edge_weights[v2][v1] += 0.5 * cot0;
+
+            edge_weights[v2][v0] += 0.5 * cot1;
+            edge_weights[v0][v2] += 0.5 * cot1;
+
+            edge_weights[v0][v1] += 0.5 * cot2;
+            edge_weights[v1][v0] += 0.5 * cot2;
+
+            // Aire barycentrique des sommets (1/3 de l’aire du triangle)
+            double triArea = 0.5 * Vec3::cross(p1 - p0, p2 - p0).norm();
+            double areaBy3 = triArea / 3.0;
+
+            vertex_weights[v0] += areaBy3;
+            vertex_weights[v1] += areaBy3;
+            vertex_weights[v2] += areaBy3;
+        }
     }
 
     //---------------------------------   YOU DO NOT NEED TO CHANGE THE FOLLOWING CODE  --------------------------------//
